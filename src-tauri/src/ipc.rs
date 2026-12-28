@@ -20,6 +20,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             cmd::get_installed_apps,
             cmd::get_default_proxy_domains,
             cmd::get_process_catalog,
+            cmd::get_app_proxy_logs,
             cmd::restart_app,
             cmd::install_update,
             cmd::cancel_update_download,

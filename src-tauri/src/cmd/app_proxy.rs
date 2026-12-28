@@ -155,3 +155,10 @@ pub fn get_process_catalog() -> Vec<ProcessEntry> {
         entries
     }
 }
+
+/// App proxy rule summary from the latest config apply, shown in the logs page.
+#[tauri::command]
+#[specta::specta]
+pub fn get_app_proxy_logs() -> Vec<crate::enhance::AppProxyLogEntry> {
+    crate::enhance::app_proxy_logs()
+}

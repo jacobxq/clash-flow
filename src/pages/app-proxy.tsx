@@ -9,6 +9,9 @@ import {
   ListItem,
   ListItemButton,
   ListItemText,
+  ListSubheader,
+  MenuItem,
+  Select,
   TextField,
   Typography,
 } from '@mui/material'
@@ -21,6 +24,7 @@ import { BasePage, Switch } from '@/components/base'
 import { ProcessCatalogSection } from '@/components/shared/process-catalog-section'
 import { useSystemState } from '@/hooks/use-system-state'
 import { useVerge } from '@/hooks/use-verge'
+import { useProxiesData } from '@/providers/app-data-context'
 import type { ProcessEntry } from '@/services/bindings'
 import {
   getDefaultProxyDomains,
@@ -48,6 +52,7 @@ const AppProxyPage = () => {
   const { t } = useTranslation()
   const { verge, patchVerge } = useVerge()
   const { isTunModeAvailable } = useSystemState()
+  const { proxyView } = useProxiesData()
 
   const [installed, setInstalled] = useState<InstalledApp[]>([])
   const [catalog, setCatalog] = useState<ProcessEntry[]>([])
@@ -65,6 +70,7 @@ const AppProxyPage = () => {
         process: app.process,
         path: app.path ?? '',
         enabled: app.enabled ?? true,
+        outbound: app.outbound ?? '',
       })),
     [verge?.app_proxy_apps],
   )
@@ -80,6 +86,16 @@ const AppProxyPage = () => {
     () => verge?.app_proxy_direct ?? [],
     [verge?.app_proxy_direct],
   )
+  const outboundGroups = useMemo(
+    () => (proxyView?.groups ?? []).map((group) => group.name),
+    [proxyView],
+  )
+  const outboundNodes = useMemo(() => {
+    if (!proxyView) return []
+    return Array.from(
+      new Set(Object.values(proxyView.records).map((node) => node.name)),
+    )
+  }, [proxyView])
 
   useEffect(() => {
     let active = true
@@ -129,6 +145,19 @@ const AppProxyPage = () => {
       .slice(0, 100)
   }, [apps, installed, query])
 
+  const outboundOptions = useMemo(() => {
+    const groupSet = new Set(outboundGroups)
+    const known = new Set([...outboundGroups, ...outboundNodes])
+    const missing = apps
+      .map((app) => app.outbound)
+      .filter((outbound) => outbound !== '' && !known.has(outbound))
+    return {
+      groups: outboundGroups,
+      nodes: outboundNodes.filter((name) => !groupSet.has(name)),
+      missing: Array.from(new Set(missing)),
+    }
+  }, [apps, outboundGroups, outboundNodes])
+
   const filteredDomains = useMemo(() => {
     const keyword = domainQuery.trim().toLowerCase()
     return keyword
@@ -177,6 +206,7 @@ const AppProxyPage = () => {
           process: trimmedProcess,
           path,
           enabled: true,
+          outbound: '',
         },
       ]
       try {
@@ -192,6 +222,17 @@ const AppProxyPage = () => {
   const handleToggleApp = useLockFn(async (uid: string, checked: boolean) => {
     const next = apps.map((app) =>
       app.uid === uid ? { ...app, enabled: checked } : app,
+    )
+    try {
+      await patchVerge({ app_proxy_apps: next })
+    } catch (err) {
+      showNotice.error(err)
+    }
+  })
+
+  const handleSetOutbound = useLockFn(async (uid: string, outbound: string) => {
+    const next = apps.map((app) =>
+      app.uid === uid ? { ...app, outbound } : app,
     )
     try {
       await patchVerge({ app_proxy_apps: next })
@@ -308,6 +349,9 @@ const AppProxyPage = () => {
       >
         <Typography variant="body2" color="text.secondary">
           {t('settings.modals.appProxy.description')}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {t('settings.modals.appProxy.fields.logHint')}
         </Typography>
 
         {!verge?.enable_tun_mode && (
@@ -446,8 +490,67 @@ const AppProxyPage = () => {
                         <ListItemText
                           primary={app.name}
                           secondary={app.path || app.process}
-                          sx={{ marginRight: 4 }}
+                          sx={{ marginRight: 2, minWidth: 0 }}
                         />
+                        {OS !== 'android' && (
+                          <Select
+                            size="small"
+                            value={app.outbound}
+                            displayEmpty
+                            onChange={(event) =>
+                              void handleSetOutbound(
+                                app.uid,
+                                String(event.target.value),
+                              )
+                            }
+                            sx={{
+                              mr: 1,
+                              minWidth: 130,
+                              maxWidth: 190,
+                              flexShrink: 0,
+                              '& .MuiSelect-select': {
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              },
+                            }}
+                          >
+                            <MenuItem value="">
+                              {t(
+                                'settings.modals.appProxy.fields.followDefault',
+                              )}
+                            </MenuItem>
+                            {outboundOptions.groups.length > 0 && (
+                              <ListSubheader>
+                                {t(
+                                  'settings.modals.appProxy.fields.outboundGroups',
+                                )}
+                              </ListSubheader>
+                            )}
+                            {outboundOptions.groups.map((name) => (
+                              <MenuItem key={`group:${name}`} value={name}>
+                                {name}
+                              </MenuItem>
+                            ))}
+                            {outboundOptions.nodes.length > 0 && (
+                              <ListSubheader>
+                                {t(
+                                  'settings.modals.appProxy.fields.outboundNodes',
+                                )}
+                              </ListSubheader>
+                            )}
+                            {outboundOptions.nodes.map((name) => (
+                              <MenuItem key={`node:${name}`} value={name}>
+                                {name}
+                              </MenuItem>
+                            ))}
+                            {outboundOptions.missing.map((name) => (
+                              <MenuItem key={`missing:${name}`} value={name}>
+                                {name}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        )}
                         <Switch
                           edge="end"
                           size="small"

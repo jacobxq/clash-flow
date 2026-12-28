@@ -515,7 +515,7 @@
     },
     "appProxy": {
       "title": "App & Domain Proxy",
-      "description": "Only selected apps (all non-LAN requests) and listed proxy websites go through the proxy; all other traffic stays direct.",
+      "description": "Only selected apps (all non-LAN requests) and listed proxy websites go through the proxy; all other traffic stays direct. Each app can pick its own outbound.",
       "fields": {
         "systemProxyHint": "Enable TUN mode if selected apps bypass system proxy or process names are missing.",
         "installedApps": "Installed apps",
@@ -524,7 +524,11 @@
         "manual": "Enter a process name manually",
         "added": "Selected apps",
         "domains": "Proxy websites",
-        "domainPlaceholder": "Enter a domain (e.g. google.com)"
+        "domainPlaceholder": "Enter a domain (e.g. google.com)",
+        "followDefault": "Default policy",
+        "outboundGroups": "Proxy groups",
+        "outboundNodes": "Nodes",
+        "logHint": "The Logs page shows each request's matched rule and outbound, plus the [Config] app proxy entries written when app proxy rules are applied."
       },
       "actions": {
         "manage": "Manage",

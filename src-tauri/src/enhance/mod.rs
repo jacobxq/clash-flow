@@ -28,7 +28,7 @@ use parking_lot::Mutex;
 use serde_yaml_ng::{Mapping, Sequence, Value};
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash as _, Hasher as _};
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use tokio::fs;
 use tristr::alias::String;
 
@@ -1010,10 +1010,84 @@ fn direct_entry_rule(raw: &str) -> Option<std::string::String> {
     normalize_proxy_domain(entry).map(|domain| format!("DOMAIN-SUFFIX,{domain},DIRECT"))
 }
 
+/// Outbound names an app rule can target: every proxy and proxy group in the profile plus
+/// the core's built-in policies.
+fn config_outbound_names(config: &Mapping) -> HashSet<String> {
+    const BUILTIN_OUTBOUNDS: &[&str] = &[
+        "DIRECT",
+        "REJECT",
+        "REJECT-DROP",
+        "PASS",
+        "PASS-RULE",
+        "COMPATIBLE",
+        "GLOBAL",
+    ];
+
+    let mut names: HashSet<String> = BUILTIN_OUTBOUNDS.iter().map(|name| (*name).into()).collect();
+
+    if let Some(proxies) = config.get("proxies").and_then(Value::as_sequence) {
+        for proxy in proxies {
+            let name = match proxy {
+                Value::Mapping(map) => map.get("name").and_then(Value::as_str),
+                Value::String(name) => Some(name.as_str()),
+                _ => None,
+            };
+            if let Some(name) = name {
+                names.insert(name.into());
+            }
+        }
+    }
+
+    if let Some(groups) = config.get("proxy-groups").and_then(Value::as_sequence) {
+        for group in groups {
+            if let Some(name) = group
+                .as_mapping()
+                .and_then(|map| map.get("name"))
+                .and_then(Value::as_str)
+            {
+                names.insert(name.into());
+            }
+        }
+    }
+
+    names
+}
+
+fn default_outbound(default_policy: &Option<std::string::String>) -> Result<&str> {
+    default_policy.as_deref().ok_or_else(|| {
+        anyhow::anyhow!(
+            "the subscription has no MATCH rule pointing at a proxy group, so selected apps and whitelisted domains have no outbound to follow"
+        )
+    })
+}
+
+/// Latest app proxy rule summary surfaced in the UI logs page; replaced on every apply.
+static APP_PROXY_LOGS: LazyLock<Mutex<Vec<AppProxyLogEntry>>> = LazyLock::new(|| Mutex::new(Vec::new()));
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, specta::Type)]
+pub struct AppProxyLogEntry {
+    pub time: std::string::String,
+    pub level: std::string::String,
+    pub payload: std::string::String,
+}
+
+pub(crate) fn app_proxy_logs() -> Vec<AppProxyLogEntry> {
+    APP_PROXY_LOGS.lock().clone()
+}
+
+fn app_proxy_log_entry(level: &str, payload: std::string::String) -> AppProxyLogEntry {
+    AppProxyLogEntry {
+        time: chrono::Local::now().format("%m-%d %H:%M:%S").to_string(),
+        level: level.to_owned(),
+        payload,
+    }
+}
+
 /// Put the app proxy rules in front of the subscription's own rules and keep everything the
-/// subscription configured: forced-direct entries -> DIRECT, LAN -> DIRECT, selected apps,
-/// processes and whitelisted domains -> the subscription's default policy, then the
-/// subscription rules unchanged.
+/// subscription configured: forced-direct entries -> DIRECT, LAN -> DIRECT, selected apps
+/// (each on its own outbound, or the subscription's default policy when unset), processes
+/// and whitelisted domains -> the subscription's default policy, then the subscription rules
+/// unchanged.
 fn apply_app_proxy_rules(
     mut config: Mapping,
     apps: &[AppProxyApp],
@@ -1021,12 +1095,11 @@ fn apply_app_proxy_rules(
     proxy_processes: &[String],
     direct_entries: &[String],
 ) -> Result<Mapping> {
-    let Some(proxy_policy) = subscription_default_policy(&config) else {
-        bail!(
-            "the subscription has no MATCH rule pointing at a proxy group, so selected apps and whitelisted domains have no outbound to follow"
-        );
-    };
-    let proxy_policy = proxy_policy.as_str();
+    let default_policy = subscription_default_policy(&config);
+    let outbound_names = config_outbound_names(&config);
+    // Provider nodes only exist after the core downloads them, so the static name set is
+    // authoritative only for profiles without proxy-providers; the core rejects the rest.
+    let static_outbounds_complete = !config.contains_key("proxy-providers");
 
     let mut rules = Sequence::new();
 
@@ -1046,29 +1119,58 @@ fn apply_app_proxy_rules(
         rules.push(Value::String(format!("IP-CIDR6,{cidr},DIRECT,no-resolve")));
     }
 
+    let mut ui_logs: Vec<AppProxyLogEntry> = Vec::new();
+
+    let app_rule_start = rules.len();
     for app in apps.iter().filter(|app| app.enabled) {
+        let label = if app.name.trim().is_empty() {
+            app.process.as_str()
+        } else {
+            app.name.as_str()
+        };
+        let outbound = app.outbound.trim();
+        let policy = if outbound.is_empty() {
+            default_outbound(&default_policy)?
+        } else if outbound.contains(',') || (static_outbounds_complete && !outbound_names.contains(outbound)) {
+            let message = format!(
+                "app proxy: {label} is set to outbound `{outbound}`, which the current profile does not define"
+            );
+            logging!(error, Type::Config, "{message}");
+            *APP_PROXY_LOGS.lock() = vec![app_proxy_log_entry("error", message)];
+            bail!("app `{label}` is set to outbound `{outbound}`, which the current profile does not define");
+        } else {
+            outbound
+        };
+
         let path = app.path.trim().trim_end_matches('/');
         if !path.is_empty() && !path.contains(',') {
             let escaped = regex_escape(path);
-            rules.push(Value::String(format!(
-                "PROCESS-PATH-REGEX,(?i)^{escaped}/,{proxy_policy}"
-            )));
+            rules.push(Value::String(format!("PROCESS-PATH-REGEX,(?i)^{escaped}/,{policy}")));
+            let message = format!("app proxy: {label} ({path}) -> {policy}");
+            logging!(info, Type::Config, "{message}");
+            ui_logs.push(app_proxy_log_entry("info", message));
             continue;
         }
 
         let process = app.process.trim();
         if process.is_empty() || process.contains(',') {
+            let message = format!("app proxy: {label} has neither a usable path nor process name, skipped");
+            logging!(warn, Type::Config, "{message}");
+            ui_logs.push(app_proxy_log_entry("warning", message));
             continue;
         }
         let escaped = regex_escape(process);
         // No trailing anchor: Electron helpers append suffixes to the bundle process name.
-        rules.push(Value::String(format!(
-            "PROCESS-NAME-REGEX,(?i)^{escaped},{proxy_policy}"
-        )));
+        rules.push(Value::String(format!("PROCESS-NAME-REGEX,(?i)^{escaped},{policy}")));
+        let message = format!("app proxy: {label} ({process}) -> {policy}");
+        logging!(info, Type::Config, "{message}");
+        ui_logs.push(app_proxy_log_entry("info", message));
     }
+    let app_rule_count = rules.len() - app_rule_start;
 
     // Selected apps reach the network through processes outside their bundle, such as
     // `git-remote-https` or WebKit's networking process; those need their own rules.
+    let process_rule_start = rules.len();
     let mut seen_processes = HashSet::new();
     for raw_process in proxy_processes {
         let process = raw_process.trim();
@@ -1078,24 +1180,38 @@ fn apply_app_proxy_rules(
         if !seen_processes.insert(process.to_ascii_lowercase()) {
             continue;
         }
+        let policy = default_outbound(&default_policy)?;
         let escaped = regex_escape(process);
-        rules.push(Value::String(format!(
-            "PROCESS-NAME-REGEX,(?i)^{escaped},{proxy_policy}"
-        )));
+        rules.push(Value::String(format!("PROCESS-NAME-REGEX,(?i)^{escaped},{policy}")));
+        let message = format!("app proxy: process {process} -> {policy}");
+        logging!(info, Type::Config, "{message}");
+        ui_logs.push(app_proxy_log_entry("info", message));
     }
+    let process_rule_count = rules.len() - process_rule_start;
 
+    let domain_rule_start = rules.len();
     let mut seen_domains = HashSet::new();
     for raw_domain in proxy_domains {
         if let Some(domain) = normalize_proxy_domain(raw_domain)
             && seen_domains.insert(domain.clone())
         {
-            rules.push(Value::String(proxy_domain_rule(&domain, proxy_policy)));
+            let policy = default_outbound(&default_policy)?;
+            rules.push(Value::String(proxy_domain_rule(&domain, policy)));
         }
     }
+    let domain_rule_count = rules.len() - domain_rule_start;
 
     if let Some(Value::Sequence(subscription_rules)) = config.get("rules") {
         rules.extend(subscription_rules.clone());
     }
+
+    let default_label = default_policy.as_deref().unwrap_or("(none)");
+    let message = format!(
+        "app proxy rules applied: default outbound `{default_label}`, {app_rule_count} app rule(s), {process_rule_count} process rule(s), {domain_rule_count} domain rule(s)"
+    );
+    logging!(info, Type::Config, "{message}");
+    ui_logs.push(app_proxy_log_entry("info", message));
+    *APP_PROXY_LOGS.lock() = ui_logs;
 
     config.insert("rules".into(), Value::Sequence(rules));
     config.insert("find-process-mode".into(), Value::String("always".into()));
@@ -2201,12 +2317,21 @@ mod app_proxy_rule_tests {
             process: process.into(),
             path: "".into(),
             enabled: true,
+            outbound: "".into(),
         }
     }
 
     fn app_with_path(process: &str, path: &str) -> AppProxyApp {
         AppProxyApp {
             path: path.into(),
+            ..app(process)
+        }
+    }
+
+    fn app_on_outbound(process: &str, path: &str, outbound: &str) -> AppProxyApp {
+        AppProxyApp {
+            path: path.into(),
+            outbound: outbound.into(),
             ..app(process)
         }
     }
@@ -2340,6 +2465,84 @@ rules:
         assert_eq!(rules[10], "PROCESS-NAME-REGEX,(?i)^node,节点选择");
         // Blank, comma-bearing and case-duplicate entries never reach the core.
         assert_eq!(rules[11], "DOMAIN-SUFFIX,noise.example,节点选择");
+    }
+
+    #[test]
+    fn routes_each_app_through_its_selected_outbound() {
+        let config: Mapping = serde_yaml_ng::from_str(SUBSCRIPTION).expect("Failed to parse test yaml");
+        let apps = [
+            app_on_outbound("Gemini", "/Applications/Gemini.app", "节点A"),
+            app_on_outbound("workbuddy", "", "自动选择"),
+            app("Safari"),
+        ];
+        let config = apply_app_proxy_rules(config, &apps, &["google.com".into()], &[], &[])
+            .expect("subscription defines both outbounds and a default policy");
+
+        let rules = rule_strings(&config);
+        assert_eq!(rules[8], "PROCESS-PATH-REGEX,(?i)^/Applications/Gemini\\.app/,节点A");
+        assert_eq!(rules[9], "PROCESS-NAME-REGEX,(?i)^workbuddy,自动选择");
+        // An app without its own outbound keeps following the subscription default.
+        assert_eq!(rules[10], "PROCESS-NAME-REGEX,(?i)^Safari,节点选择");
+        assert_eq!(
+            rules[11],
+            r"DOMAIN-REGEX,(?i)(^|\.)google\.(com(\.[a-z]{2})?|co\.[a-z]{2})$,节点选择"
+        );
+    }
+
+    #[test]
+    fn rejects_an_app_outbound_missing_from_the_profile() {
+        let config: Mapping = serde_yaml_ng::from_str(SUBSCRIPTION).expect("Failed to parse test yaml");
+        let mut gemini = app_on_outbound("Gemini", "", "不存在的节点");
+        gemini.name = "Gemini".into();
+        let error = apply_app_proxy_rules(config, &[gemini], &[], &[], &[])
+            .expect_err("an unknown outbound cannot reach the core");
+        let message = error.to_string();
+        assert!(message.contains("不存在的节点"), "{message}");
+        assert!(message.contains("Gemini"), "{message}");
+    }
+
+    #[test]
+    fn accepts_a_provider_node_as_an_app_outbound() {
+        let config_str = r"
+proxy-providers:
+  airport:
+    type: http
+    url: https://example.com/airport.yaml
+proxy-groups:
+  - name: 节点选择
+    type: select
+    use:
+      - airport
+rules:
+  - MATCH,节点选择
+";
+        let config: Mapping = serde_yaml_ng::from_str(config_str).expect("Failed to parse test yaml");
+        let config = apply_app_proxy_rules(
+            config,
+            &[app_on_outbound("Gemini", "", "美国-US-3-流量倍率:1")],
+            &[],
+            &[],
+            &[],
+        )
+        .expect("provider nodes are only known to the core, so the name is passed through");
+
+        assert!(rule_strings(&config).contains(&"PROCESS-NAME-REGEX,(?i)^Gemini,美国-US-3-流量倍率:1"));
+    }
+
+    #[test]
+    fn an_explicit_outbound_does_not_need_a_subscription_default_policy() {
+        let config_str = r"
+proxies:
+  - name: 节点A
+    type: ss
+rules:
+  - MATCH,DIRECT
+";
+        let config: Mapping = serde_yaml_ng::from_str(config_str).expect("Failed to parse test yaml");
+        let config = apply_app_proxy_rules(config, &[app_on_outbound("Gemini", "", "节点A")], &[], &[], &[])
+            .expect("an app with its own outbound does not depend on the MATCH policy");
+
+        assert!(rule_strings(&config).contains(&"PROCESS-NAME-REGEX,(?i)^Gemini,节点A"));
     }
 
     #[test]

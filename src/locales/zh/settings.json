@@ -515,7 +515,7 @@
     },
     "appProxy": {
       "title": "应用与网站代理",
-      "description": "仅选中的应用（除局域网外全部请求）和代理网站列表内的域名走代理，其余流量保持直连。",
+      "description": "仅选中的应用（除局域网外全部请求）和代理网站列表内的域名走代理，其余流量保持直连；每个应用可单独指定代理出口。",
       "fields": {
         "systemProxyHint": "若部分应用不走系统代理或连接列表看不到进程名，请开启 TUN 模式。",
         "installedApps": "已安装应用",
@@ -524,7 +524,11 @@
         "manual": "手动输入进程名",
         "added": "已选应用",
         "domains": "代理网站列表",
-        "domainPlaceholder": "输入域名（例如 google.com）"
+        "domainPlaceholder": "输入域名（例如 google.com）",
+        "followDefault": "跟随默认策略",
+        "outboundGroups": "代理组",
+        "outboundNodes": "节点",
+        "logHint": "在「日志」页可看到每条请求命中的规则与出站，以及应用代理规则生效时生成的 [Config] app proxy 记录。"
       },
       "actions": {
         "manage": "管理",

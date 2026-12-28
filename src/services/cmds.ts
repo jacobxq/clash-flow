@@ -384,6 +384,10 @@ export async function getProcessCatalog() {
   return commands.getProcessCatalog()
 }
 
+export async function getAppProxyLogs() {
+  return commands.getAppProxyLogs()
+}
+
 export async function getNetworkInterfacesInfo() {
   return commands.getNetworkInterfacesInfo()
 }

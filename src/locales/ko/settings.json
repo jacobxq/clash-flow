@@ -524,7 +524,11 @@
         "manual": "Enter a process name manually",
         "added": "Selected apps",
         "domains": "Website whitelist",
-        "domainPlaceholder": "Enter a domain (e.g. openai.com)"
+        "domainPlaceholder": "Enter a domain (e.g. openai.com)",
+        "followDefault": "Default policy",
+        "outboundGroups": "Proxy groups",
+        "outboundNodes": "Nodes",
+        "logHint": "The Logs page shows each request's matched rule and outbound, plus the [Config] app proxy entries written when app proxy rules are applied."
       },
       "actions": {
         "manage": "Manage",

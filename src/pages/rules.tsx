@@ -285,6 +285,7 @@ const RulesPage = () => {
             process: trimmedProcess,
             path,
             enabled: true,
+            outbound: '',
           },
         ])
         setAppQuery('')

@@ -20,6 +20,8 @@ import LogItem from '@/components/log/log-item'
 import { useClashLog } from '@/hooks/use-clash-log'
 import { useLogData } from '@/hooks/use-log-data'
 import { usePageSearch } from '@/hooks/use-page-search'
+import { getAppProxyLogs } from '@/services/cmds'
+import { useQuery } from '@/services/query-client'
 import { ConsoleBadge, ConsoleTabs, type ConsoleTabOption } from '@/ui/console'
 
 const LOG_LEVEL_OPTIONS: {
@@ -71,22 +73,48 @@ const LogPage = () => {
     refreshGetClashLog,
   } = useLogData()
 
+  const { data: appProxyLogs } = useQuery({
+    queryKey: ['getAppProxyLogs'],
+    queryFn: getAppProxyLogs,
+    refetchInterval: 2000,
+  })
+
+  const appProxyItems = useMemo<ILogItem[]>(
+    () =>
+      (appProxyLogs ?? []).map((entry) => ({
+        time: entry.time,
+        type: entry.level,
+        payload: entry.payload,
+      })),
+    [appProxyLogs],
+  )
+
+  // App proxy apply summaries are stored outside the core log ring so they also show
+  // up in service mode; merge them into the same stream.
+  const allLogs = useMemo(() => {
+    const merged = [...(logData ?? []), ...appProxyItems]
+    if (appProxyItems.length === 0) return merged
+    return merged.sort((left, right) =>
+      (left.time ?? '').localeCompare(right.time ?? ''),
+    )
+  }, [logData, appProxyItems])
+
   const filterLogs = useMemo(() => {
-    if (!logData || logData.length === 0) {
+    if (allLogs.length === 0) {
       return []
     }
 
     const hasSearch = searchState.text.length > 0
-    if (!hasSearch && logState === 'all') return logData
+    if (!hasSearch && logState === 'all') return allLogs
 
-    return logData.filter((data) => {
+    return allLogs.filter((data) => {
       if (logState !== 'all' && !data.type.includes(logState)) return false
       if (!hasSearch) return true
 
       const searchText = `${data.time || ''} ${data.type} ${data.payload}`
       return match(searchText)
     })
-  }, [logData, logState, match, searchState.text])
+  }, [allLogs, logState, match, searchState.text])
 
   const filteredLogs = useMemo(
     () => (isDescending ? [...filterLogs].reverse() : filterLogs),

@@ -976,8 +976,12 @@ export interface TranslationResources {
             added: string
             domainPlaceholder: string
             domains: string
+            followDefault: string
             installedApps: string
+            logHint: string
             manual: string
+            outboundGroups: string
+            outboundNodes: string
             processName: string
             search: string
             systemProxyHint: string

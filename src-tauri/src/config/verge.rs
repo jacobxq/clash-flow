@@ -339,6 +339,8 @@ pub struct AppProxyApp {
     pub process: String,
     pub path: String,
     pub enabled: bool,
+    /// Proxy or group name from the active profile; empty follows the subscription's default policy.
+    pub outbound: String,
 }
 
 #[derive(Default, Debug, Clone, Deserialize, Serialize, specta::Type)]
@@ -662,6 +664,7 @@ mod app_proxy_patch_tests {
                 process: "Safari".into(),
                 path: "/Applications/Safari.app".into(),
                 enabled: true,
+                outbound: "节点选择".into(),
             }]),
             app_proxy_domains: Some(vec!["example.com".into()]),
             ..Default::default()
@@ -672,6 +675,7 @@ mod app_proxy_patch_tests {
         let apps = base.app_proxy_apps.as_ref().expect("app_proxy_apps should be saved");
         assert_eq!(apps.len(), 1);
         assert_eq!(apps[0].process, "Safari");
+        assert_eq!(apps[0].outbound, "节点选择");
         assert_eq!(
             base.app_proxy_domains
                 .as_ref()

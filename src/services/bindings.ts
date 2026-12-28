@@ -31,6 +31,9 @@ export const commands = {
    */
   getProcessCatalog: () =>
     __TAURI_INVOKE<ProcessEntry[]>('get_process_catalog'),
+  /**  App proxy rule summary from the latest config apply, shown in the logs page. */
+  getAppProxyLogs: () =>
+    __TAURI_INVOKE<AppProxyLogEntry[]>('get_app_proxy_logs'),
   restartApp: () => __TAURI_INVOKE<null>('restart_app'),
   installUpdate: (
     version: string,
@@ -204,6 +207,8 @@ export type AppProxyApp_Deserialize = {
   process?: string
   path?: string
   enabled?: boolean
+  /**  Proxy or group name from the active profile; empty follows the subscription's default policy. */
+  outbound?: string
 }
 
 export type AppProxyApp_Serialize = {
@@ -212,6 +217,14 @@ export type AppProxyApp_Serialize = {
   process: string
   path: string
   enabled: boolean
+  /**  Proxy or group name from the active profile; empty follows the subscription's default policy. */
+  outbound: string
+}
+
+export type AppProxyLogEntry = {
+  time: string
+  level: string
+  payload: string
 }
 
 export type AutoProxy = {
