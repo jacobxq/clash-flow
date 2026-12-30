@@ -45,3 +45,10 @@ These rules supplement the repository's root `AGENTS.md`.
   allocates is reused or released on refresh; refresh never allocates an
   unbounded sequence of new keys. Retries re-create per-attempt resources so
   a retry can actually succeed.
+- **WebUI parity.** Changes to `src/` must keep the headless WebUI build
+  (`pnpm run web:server-build`) working. When adding or modifying
+  `@tauri-apps/*` / `tauri-plugin-mihomo-api` imports, backend commands, config
+  fields, or event/notice contracts, update `vite.web.config.mts`,
+  `web-shims/`, and `crates/clash-flow-web/` in the same change and verify the
+  WebUI build and Rust checks (see root `AGENTS.md` rule 11 and
+  [`docs/LINUX_DEPLOY.md`](../docs/LINUX_DEPLOY.md)).

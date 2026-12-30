@@ -55,6 +55,21 @@ the ownership evidence the AI-slop review evaluates (see
 10. **Changelog.** Entries follow the rules in
     [`template/Changelog.md`](template/Changelog.md): one line per
     user-visible change, no internals.
+11. **WebUI parity.** Any change to the desktop UI (`src/`), its Tauri/plugin
+    imports, backend commands (`src-tauri/src/cmd/`, `src/services/bindings.ts`),
+    configuration schemas (`IVerge`, `IProfiles`, `config.yaml`), or
+    event/notice contracts (`src/services/bus/`, `src/services/contract.ts`)
+    must stay synchronized with the headless WebUI mode
+    (`vite.web.config.mts`, `web-shims/`, `crates/clash-flow-web/`) in the same
+    change:
+    - Alias and shim any newly added or changed `@tauri-apps/*` or
+      `tauri-plugin-mihomo-api` imports/APIs in `vite.web.config.mts` and
+      `web-shims/`.
+    - Implement or update corresponding commands, config fields, and WebSocket
+      events in `crates/clash-flow-web/src/` (or return an explicit unsupported
+      error when a capability is strictly desktop-only).
+    - Verify with `pnpm run web:server-build` and
+      `cargo clippy -p clash-flow-web --all-targets -- -D warnings && cargo test -p clash-flow-web`.
 
 ## Task Guidance
 
@@ -65,6 +80,8 @@ the ownership evidence the AI-slop review evaluates (see
   that authorization to unrelated fixes, commits, pushes, or GitHub updates.
 - For macOS frontend performance or WebView memory investigations, follow
   [scripts/perf/AGENTS.md](scripts/perf/AGENTS.md).
+- For Linux headless WebUI deployment and operations, see
+  [`docs/LINUX_DEPLOY.md`](docs/LINUX_DEPLOY.md).
 - When handing work between agents or review rounds, use the
   [AI context sharing guidance](REVIEW.md#ai-context-sharing).
 - Read the relevant sections and linked module rules, expanding only when the

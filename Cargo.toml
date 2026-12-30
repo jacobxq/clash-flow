@@ -17,6 +17,7 @@ members = [
   "crates/clash-verge-profile",
   "crates/clash-verge-backup-archive",
   "crates/tauri-plugin-android-vpn",
+  "crates/clash-flow-web",
 ]
 resolver = "2"
 
