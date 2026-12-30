@@ -5,7 +5,7 @@ description: 检查上游 clash-verge-rev/clash-verge-rev 最新正式 Release �
 
 # 同步上游非 UI 改动
 
-本仓库（`jacobxq/clash-verge-rev`，品牌 ClashFlow）是 `clash-verge-rev/clash-verge-rev` 的深度 fork：UI 已重写，另有 Android 客户端、app-proxy 等上游没有的模块。上游不能 merge，只能按 commit 手工移植；用户只要**非 UI** 的那一部分（修复、性能、依赖安全、内核），界面呈现一律不要。
+本仓库（`jacobxq/clash-flow`，品牌 Clash-Flow）是 `clash-verge-rev/clash-verge-rev` 的深度 fork：UI 已重写，另有 Android 客户端、app-proxy 等上游没有的模块。上游不能 merge，只能按 commit 手工移植；用户只要**非 UI** 的那一部分（修复、性能、依赖安全、内核），界面呈现一律不要。
 
 ## 硬约束
 

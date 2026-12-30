@@ -2,7 +2,6 @@
   "page": {
     "tooltips": {
       "lightweightMode": "وضع الأداء الخفيف",
-      "manual": "دليل",
       "settings": "Home Settings"
     },
     "cards": {
@@ -57,7 +56,7 @@
         "autoLaunch": "إطلاق تلقائي",
         "runningMode": "Running Mode",
         "lastCheckUpdate": "Last Check Update",
-        "vergeVersion": "إصدار ClashFlow"
+        "vergeVersion": "إصدار Clash-Flow"
       },
       "actions": {
         "settings": "الإعدادات"

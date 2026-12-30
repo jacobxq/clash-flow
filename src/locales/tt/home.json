@@ -2,7 +2,6 @@
   "page": {
     "tooltips": {
       "lightweightMode": "Җиңел Режим",
-      "manual": "Документация",
       "settings": "Home Settings"
     },
     "cards": {
@@ -57,7 +56,7 @@
         "autoLaunch": "Автостарт",
         "runningMode": "Running Mode",
         "lastCheckUpdate": "Last Check Update",
-        "vergeVersion": "ClashFlow версиясе"
+        "vergeVersion": "Clash-Flow версиясе"
       },
       "actions": {
         "settings": "Көйләүләр"

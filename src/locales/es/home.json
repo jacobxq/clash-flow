@@ -2,7 +2,6 @@
   "page": {
     "tooltips": {
       "lightweightMode": "Modo ligero",
-      "manual": "Manual de uso",
       "settings": "Configuración de la página de inicio"
     },
     "cards": {
@@ -57,7 +56,7 @@
         "autoLaunch": "Inicio automático al arrancar el sistema",
         "runningMode": "Modo de ejecución",
         "lastCheckUpdate": "Última comprobación de actualizaciones",
-        "vergeVersion": "Versión de ClashFlow"
+        "vergeVersion": "Versión de Clash-Flow"
       },
       "actions": {
         "settings": "Ajustes"

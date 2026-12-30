@@ -2,7 +2,6 @@
   "page": {
     "tooltips": {
       "lightweightMode": "경량 모드",
-      "manual": "사용 설명서",
       "settings": "홈 설정"
     },
     "cards": {
@@ -57,7 +56,7 @@
         "autoLaunch": "자동 실행",
         "runningMode": "실행 모드",
         "lastCheckUpdate": "마지막 업데이트 확인",
-        "vergeVersion": "ClashFlow 버전"
+        "vergeVersion": "Clash-Flow 버전"
       },
       "actions": {
         "settings": "설정"

@@ -93,7 +93,7 @@ class ClashFlowVpnService : VpnService(), MihomoBridge.ProtectCallback {
         }
 
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("ClashFlow")
+            .setContentTitle("Clash-Flow")
             .setContentText("Proxy VPN is active")
             .setSmallIcon(applicationInfo.icon)
             .setOngoing(true)
@@ -122,7 +122,7 @@ class ClashFlowVpnService : VpnService(), MihomoBridge.ProtectCallback {
             if (manager != null && manager.getNotificationChannel(CHANNEL_ID) == null) {
                 val channel = NotificationChannel(
                     CHANNEL_ID,
-                    "ClashFlow VPN",
+                    "Clash-Flow VPN",
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
                     description = "Active VPN tunnel status"
@@ -147,7 +147,7 @@ class ClashFlowVpnService : VpnService(), MihomoBridge.ProtectCallback {
             lastError = null
 
             val builder = Builder()
-                .setSession("ClashFlow")
+                .setSession("Clash-Flow")
                 .setMtu(9000)
                 .addAddress("172.19.0.1", 30)
                 .addRoute("0.0.0.0", 0)

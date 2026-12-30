@@ -2,7 +2,6 @@
   "page": {
     "tooltips": {
       "lightweightMode": "Hafif Mod",
-      "manual": "Kılavuz",
       "settings": "Ana Sayfa Ayarları"
     },
     "cards": {
@@ -57,7 +56,7 @@
         "autoLaunch": "Otomatik Başlatma",
         "runningMode": "Çalışma Modu",
         "lastCheckUpdate": "Son Güncelleme Kontrolü",
-        "vergeVersion": "ClashFlow Sürümü"
+        "vergeVersion": "Clash-Flow Sürümü"
       },
       "actions": {
         "settings": "Ayarlar"

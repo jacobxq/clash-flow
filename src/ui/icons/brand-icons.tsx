@@ -6,13 +6,15 @@ interface BrandMarkProps {
   size?: number
 }
 
+// Mirrors src-tauri/icons/clash-flow.svg: the glyph keeps the 1024-space
+// geometry of the master and is scaled into the 36-unit viewBox.
 export const BrandMark = ({ isDark = false, size = 30 }: BrandMarkProps) => {
   const rawId = useId()
   const cleanId = rawId.replace(/:/g, '')
   const bgId = `cf-mark-bg-${cleanId}`
-  const whiteId = `cf-mark-white-${cleanId}`
-  const tealId = `cf-mark-teal-${cleanId}`
-  const amberId = `cf-mark-amber-${cleanId}`
+  const inId = `cf-mark-in-${cleanId}`
+  const outId = `cf-mark-out-${cleanId}`
+  const nodeId = `cf-mark-node-${cleanId}`
 
   return (
     <svg
@@ -27,87 +29,100 @@ export const BrandMark = ({ isDark = false, size = 30 }: BrandMarkProps) => {
       <defs>
         <linearGradient
           id={bgId}
-          x1="3"
-          y1="3"
-          x2="33"
-          y2="33"
+          x1="3.38"
+          y1="2.81"
+          x2="32.63"
+          y2="33.19"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor={isDark ? '#080E13' : '#0B1218'} />
-          <stop offset="56%" stopColor={isDark ? '#0D262B' : '#0F2D33'} />
-          <stop offset="100%" stopColor={isDark ? '#0F766E' : '#0D9488'} />
+          <stop offset="0%" stopColor={isDark ? '#070F1F' : '#0A1A33'} />
+          <stop offset="100%" stopColor={isDark ? '#0F3259' : '#123C6B'} />
         </linearGradient>
         <linearGradient
-          id={whiteId}
-          x1="9"
-          y1="9"
-          x2="23"
-          y2="27"
+          id={inId}
+          x1="208"
+          y1="512"
+          x2="512"
+          y2="512"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#3B82F6" />
+          <stop offset="100%" stopColor="#22D3EE" />
+        </linearGradient>
+        <linearGradient
+          id={outId}
+          x1="512"
+          y1="512"
+          x2="860"
+          y2="512"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#22D3EE" />
+          <stop offset="100%" stopColor="#5EEAD4" />
+        </linearGradient>
+        <radialGradient
+          id={nodeId}
+          cx="480"
+          cy="480"
+          r="130"
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#CCFBF1" />
-        </linearGradient>
-        <linearGradient
-          id={tealId}
-          x1="18"
-          y1="18"
-          x2="28"
-          y2="18"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#99F6E4" />
-          <stop offset="100%" stopColor="#2DD4BF" />
-        </linearGradient>
-        <linearGradient
-          id={amberId}
-          x1="13.5"
-          y1="16"
-          x2="17.5"
-          y2="20"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0%" stopColor="#FCD34D" />
-          <stop offset="100%" stopColor="#F59E0B" />
-        </linearGradient>
+          <stop offset="100%" stopColor="#A5F3FC" />
+        </radialGradient>
       </defs>
       <rect
-        x="2"
-        y="2"
-        width="32"
-        height="32"
-        rx="8.5"
+        x="1.69"
+        y="1.69"
+        width="32.63"
+        height="32.63"
+        rx="7.88"
         fill={`url(#${bgId})`}
       />
       <rect
-        x="2.5"
-        y="2.5"
-        width="31"
-        height="31"
-        rx="8"
-        stroke="#5EEAD4"
-        strokeOpacity="0.24"
-        strokeWidth="1"
-      />
-      <path
-        d="M 21.9 11.2 C 18.6 8.6, 10.1 9.7, 10.1 18 C 10.1 26.3, 18.6 27.4, 21.9 24.8"
+        x="2.11"
+        y="2.11"
+        width="31.78"
+        height="31.78"
+        rx="7.45"
         fill="none"
-        stroke={`url(#${whiteId})`}
-        strokeWidth="3.9"
-        strokeLinecap="round"
+        stroke="#7DD3FC"
+        strokeOpacity="0.18"
+        strokeWidth="0.14"
       />
-      <circle cx="15.6" cy="18" r="1.9" fill={`url(#${amberId})`} />
-      <path
-        d="M 20.3 18 H 24.1"
-        fill="none"
-        stroke={`url(#${tealId})`}
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M 22.6 14.3 L 28.1 18 L 22.6 21.7 L 23.8 18 Z"
-        fill={`url(#${tealId})`}
-      />
+      <g transform="scale(0.03515625)">
+        <g transform="translate(-16 0)">
+          <g
+            fill="none"
+            stroke={`url(#${inId})`}
+            strokeWidth="76"
+            strokeLinecap="round"
+          >
+            <path d="M 224 296 C 350 296, 400 512, 512 512" />
+            <path d="M 224 512 H 512" />
+            <path d="M 224 728 C 350 728, 400 512, 512 512" />
+          </g>
+          <g
+            fill="none"
+            stroke={`url(#${outId})`}
+            strokeWidth="76"
+            strokeLinecap="round"
+          >
+            <path d="M 512 512 C 624 512, 600 384, 780 384" />
+            <path d="M 512 512 C 624 512, 600 640, 780 640" />
+          </g>
+          <g
+            fill={`url(#${outId})`}
+            stroke={`url(#${outId})`}
+            strokeWidth="28"
+            strokeLinejoin="round"
+          >
+            <path d="M 772 328 L 856 384 L 772 440 Z" />
+            <path d="M 772 584 L 856 640 L 772 696 Z" />
+          </g>
+          <circle cx="512" cy="512" r="92" fill={`url(#${nodeId})`} />
+        </g>
+      </g>
     </svg>
   )
 }
@@ -118,7 +133,7 @@ export const BrandWordmark = () => (
     sx={{
       display: 'flex',
       alignItems: 'baseline',
-      gap: 0.35,
+      gap: 0,
       minWidth: 0,
       overflow: 'hidden',
       whiteSpace: 'nowrap',
@@ -134,7 +149,7 @@ export const BrandWordmark = () => (
         lineHeight: 1.1,
       }}
     >
-      Clash
+      Clash-
     </Typography>
     <Typography
       component="span"

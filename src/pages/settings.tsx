@@ -2,9 +2,7 @@ import {
   AppsRounded,
   ComputerRounded,
   GitHub,
-  HelpOutlineRounded,
   RouterRounded,
-  Telegram,
   TuneRounded,
 } from '@mui/icons-material'
 import {
@@ -92,19 +90,7 @@ const SettingPage = () => {
   }
 
   const toGithubRepo = useLockFn(() =>
-    openExternalUrl('https://github.com/clash-verge-rev/clash-verge-rev').catch(
-      onError,
-    ),
-  )
-
-  const toGithubDoc = useLockFn(() =>
-    openExternalUrl('https://clash-verge-rev.github.io/index.html').catch(
-      onError,
-    ),
-  )
-
-  const toTelegramChannel = useLockFn(() =>
-    openExternalUrl('https://t.me/clash_verge_re').catch(onError),
+    openExternalUrl('https://github.com/jacobxq/clash-flow').catch(onError),
   )
 
   const handleLocateEntry = useCallback((entry: SettingEntry) => {
@@ -195,23 +181,6 @@ const SettingPage = () => {
                   border: '1px solid var(--cs-border-subtle)',
                 }}
               >
-                <IconButton
-                  size="small"
-                  color="inherit"
-                  title={t('settings.page.actions.manual')}
-                  onClick={toGithubDoc}
-                >
-                  <HelpOutlineRounded fontSize="small" />
-                </IconButton>
-                <IconButton
-                  size="small"
-                  color="inherit"
-                  title={t('settings.page.actions.telegram')}
-                  onClick={toTelegramChannel}
-                >
-                  <Telegram fontSize="small" />
-                </IconButton>
-
                 <IconButton
                   size="small"
                   color="inherit"

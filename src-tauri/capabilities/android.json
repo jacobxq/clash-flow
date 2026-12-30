@@ -1,6 +1,6 @@
 {
   "identifier": "android-capability",
-  "description": "Capabilities for ClashFlow on Android",
+  "description": "Capabilities for Clash-Flow on Android",
   "local": true,
   "platforms": ["android"],
   "windows": ["main"],

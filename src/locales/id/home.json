@@ -2,7 +2,6 @@
   "page": {
     "tooltips": {
       "lightweightMode": "Mode Ringan",
-      "manual": "Manual",
       "settings": "Home Settings"
     },
     "cards": {
@@ -57,7 +56,7 @@
         "autoLaunch": "Peluncuran Otomatis",
         "runningMode": "Running Mode",
         "lastCheckUpdate": "Last Check Update",
-        "vergeVersion": "Versi ClashFlow"
+        "vergeVersion": "Versi Clash-Flow"
       },
       "actions": {
         "settings": "Pengaturan"

@@ -227,7 +227,6 @@ export interface TranslationResources {
         title: string
         tooltips: {
           lightweightMode: string
-          manual: string
           settings: string
         }
       }
@@ -1379,8 +1378,6 @@ export interface TranslationResources {
       page: {
         actions: {
           github: string
-          manual: string
-          telegram: string
         }
         actionsGroupLabel: string
         title: string

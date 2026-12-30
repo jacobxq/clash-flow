@@ -345,8 +345,6 @@ function releaseBody(tag, sha, tags, publishing) {
       .join('\n\n') || 'No new commits.'
   return `## ${titleFor(tag)}
 
-@clash-verge-rev/release
-
 Source: \`dev\` · [${sha}](${url}/commit/${sha})  \n${comparison}
 ${
   publishing
@@ -669,7 +667,7 @@ function prepareDraft() {
     api('releases', {
       tag_name: tag,
       target_commitish: env.SOURCE_SHA,
-      name: `Clash Verge Rev ${tag}`,
+      name: `Clash-Flow ${tag}`,
       body: 'Draft release, will be updated later.',
       draft: true,
       prerelease: isRc(tag),

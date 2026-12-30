@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "identifier": "com.proxydeck.desktop",
-  "productName": "ClashFlow",
+  "identifier": "com.clashflow.desktop",
+  "productName": "Clash-Flow",
   "bundle": {
     "targets": ["app", "dmg"],
     "macOS": {

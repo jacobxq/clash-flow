@@ -1,8 +1,4 @@
-import {
-  HelpOutlineRounded,
-  SettingsOutlined,
-  SpeedOutlined,
-} from '@mui/icons-material'
+import { SettingsOutlined, SpeedOutlined } from '@mui/icons-material'
 import {
   Box,
   Checkbox,
@@ -12,7 +8,6 @@ import {
   Skeleton,
   Tooltip,
 } from '@mui/material'
-import { useLockFn } from 'ahooks'
 import { Suspense, lazy, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -23,9 +18,7 @@ import { EnhancedTrafficStats } from '@/components/home/enhanced-traffic-stats'
 import { HomeProfileCard } from '@/components/home/home-profile-card'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useVerge } from '@/hooks/use-verge'
-import { showNotice } from '@/services/notice-service'
 import { ConsoleTabs, type ConsoleTabOption } from '@/ui/console'
-import { openExternalUrl } from '@/utils/open-external-url'
 
 const preloadIpInfoCard = () =>
   import('@/components/home/ip-info-card').then((module) => ({
@@ -243,12 +236,6 @@ const HomePage = () => {
   const homeCards =
     (verge?.home_cards as HomeCardsSettings | undefined) ?? DEFAULT_HOME_CARDS
 
-  const toGithubDoc = useLockFn(() =>
-    openExternalUrl('https://clash-verge-rev.github.io/index.html').catch(
-      showNotice.error,
-    ),
-  )
-
   const openSettings = useCallback(() => {
     setSettingsOpen(true)
   }, [])
@@ -356,11 +343,6 @@ const HomePage = () => {
       title={t('home.page.title')}
       header={
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-          <Tooltip title={t('home.page.tooltips.manual')} arrow>
-            <IconButton onClick={toGithubDoc} size="small" color="inherit">
-              <HelpOutlineRounded fontSize="small" />
-            </IconButton>
-          </Tooltip>
           <Tooltip title={t('home.page.tooltips.settings')} arrow>
             <IconButton onClick={openSettings} size="small" color="inherit">
               <SettingsOutlined fontSize="small" />

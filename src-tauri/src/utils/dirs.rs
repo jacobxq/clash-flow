@@ -20,14 +20,14 @@ pub fn init_android_app_data_dir(dir: PathBuf) {
 }
 
 #[cfg(not(debug_assertions))]
-pub static APP_ID: &str = "com.proxydeck.desktop";
+pub static APP_ID: &str = "com.clashflow.desktop";
 #[cfg(not(debug_assertions))]
-pub static BACKUP_DIR: &str = "proxydeck-backup";
+pub static BACKUP_DIR: &str = "clashflow-backup";
 
 #[cfg(debug_assertions)]
-pub static APP_ID: &str = "com.proxydeck.desktop.dev";
+pub static APP_ID: &str = "com.clashflow.desktop.dev";
 #[cfg(debug_assertions)]
-pub static BACKUP_DIR: &str = "proxydeck-backup-dev";
+pub static BACKUP_DIR: &str = "clashflow-backup-dev";
 
 pub static CLASH_CONFIG: &str = "config.yaml";
 pub static VERGE_CONFIG: &str = "verge.yaml";
@@ -78,7 +78,7 @@ pub fn preinit_app_data_dir() -> Result<PathBuf> {
     if !dir.exists() {
         // Previous bundle id of this fork; carry profiles over when the app is renamed.
         if let Some(legacy_root) = ::dirs::data_dir() {
-            let legacy = legacy_root.join("com.vergestudio.desktop");
+            let legacy = legacy_root.join("com.proxydeck.desktop");
             if legacy.exists() {
                 let _ = copy_dir_recursive(&legacy, &dir);
             }
@@ -328,7 +328,7 @@ mod ipc_tests {
     #[test]
     fn sidecar_ipc_stays_in_the_app_root() {
         let identity = OwnerIdentity::Unix { uid: 501, gid: 20 };
-        let app_root = Path::new("/home/test/.local/share/com.proxydeck.desktop");
+        let app_root = Path::new("/home/test/.local/share/com.clashflow.desktop");
         let path = sidecar_ipc_path_for(app_root, &identity);
 
         assert_eq!(path, app_root.join("verge-mihomo.sock"));
@@ -348,7 +348,7 @@ mod ipc_tests {
     #[test]
     fn sidecar_ipc_ignores_long_app_root_and_fits_sockaddr_un() -> anyhow::Result<()> {
         let identity = OwnerIdentity::Unix { uid: 501, gid: 20 };
-        let app_root = Path::new("/Users/support/Library/Application Support/com.proxydeck.desktop.dev");
+        let app_root = Path::new("/Users/support/Library/Application Support/com.clashflow.desktop.dev");
         let path = sidecar_ipc_path_for(app_root, &identity)?;
 
         assert!(!path.starts_with(app_root));

@@ -114,9 +114,7 @@ impl TrayState {
                     false,
                     match kind {
                         IconKind::Common => Cow::Borrowed(include_bytes!("../../../icons/tray-icon-mono.ico")),
-                        IconKind::SysProxy => {
-                            Cow::Borrowed(include_bytes!("../../../icons/tray-icon-sys-mono.ico"))
-                        }
+                        IconKind::SysProxy => Cow::Borrowed(include_bytes!("../../../icons/tray-icon-sys-mono.ico")),
                         IconKind::Tun => Cow::Borrowed(include_bytes!("../../../icons/tray-icon-tun-mono.ico")),
                     },
                 );

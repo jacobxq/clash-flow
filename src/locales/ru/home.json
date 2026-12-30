@@ -2,7 +2,6 @@
   "page": {
     "tooltips": {
       "lightweightMode": "Режим LightWeight",
-      "manual": "Документация",
       "settings": "Настройки главной страницы"
     },
     "cards": {
@@ -31,7 +30,7 @@
       "status": {
         "systemProxyEnabled": "Системный прокси включён — приложения используют его для доступа в сеть",
         "systemProxyDisabled": "Системный прокси отключён — большинству пользователей рекомендуется его включить",
-        "tunModeServiceRequired": "Режим TUN требует установленной службы ClashFlow",
+        "tunModeServiceRequired": "Режим TUN требует установленной службы Clash-Flow",
         "tunModeEnabled": "Режим TUN включён — приложения используют виртуальный сетевой интерфейс",
         "tunModeDisabled": "Режим TUN отключён"
       },
@@ -57,7 +56,7 @@
         "autoLaunch": "Автозапуск",
         "runningMode": "Режим работы",
         "lastCheckUpdate": "Последняя проверка обновлений",
-        "vergeVersion": "Версия ClashFlow"
+        "vergeVersion": "Версия Clash-Flow"
       },
       "actions": {
         "settings": "Настройки"

@@ -1,6 +1,6 @@
 # CONTRIBUTING
 
-Thank you for your interest in contributing to **Clash Verge Rev**! This guide provides instructions to help you set up your development environment and start contributing effectively.
+Thank you for your interest in contributing to **Clash-Flow**! This guide provides instructions to help you set up your development environment and start contributing effectively.
 
 ## Internationalization (i18n)
 
@@ -87,7 +87,7 @@ The app consumes the published `clash_verge_service_ipc` crate from its git tag 
 
 ### Run the Development Server
 
-Run these commands from the root of `clash-verge-rev`:
+Run these commands from the root of `clash-flow`:
 
 ```bash
 pnpm dev           # Start the desktop app in debug mode

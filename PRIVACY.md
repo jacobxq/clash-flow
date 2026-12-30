@@ -1,15 +1,15 @@
 # Privacy Policy
 
-**Applies to:** the Clash Verge Rev desktop application for Windows, macOS and
-Linux, distributed from
-<https://github.com/clash-verge-rev/clash-verge-rev/releases>.
+**Applies to:** the Clash-Flow desktop application for Windows, macOS and
+Linux, and the Clash-Flow app for Android, distributed from
+<https://github.com/jacobxq/clash-flow/releases> and built from source.
 
-**Last updated:** 2026-09-09
+**Last updated:** 2026-12-30
 
-Clash Verge Rev is a free and open-source graphical client for the
-[mihomo](https://github.com/MetaCubeX/mihomo) proxy core, maintained by
-volunteers. The project has no company behind it, no user accounts, and no
-server of its own that the application talks to.
+Clash-Flow is a free and open-source graphical client for the
+[mihomo](https://github.com/MetaCubeX/mihomo) proxy core. The project has no
+company behind it, no user accounts, and no server of its own that the
+application talks to.
 
 ## 1. Summary
 
@@ -23,17 +23,16 @@ server of its own that the application talks to.
 - The application connects only to endpoints that you configure (proxy servers,
   subscription URLs, backup server) or to the third-party services listed in
   Section 4. None of them are operated by this project.
-- Two connections are enabled by default and are not part of your own proxy
-  configuration: the **application update check** (Section 4.3) and the **IP
-  information card** on the Home page (Section 4.5). Both are described below,
-  and Section 6 explains how to turn them off.
+- One connection is enabled by default and is not part of your own proxy
+  configuration: the **IP information card** on the Home page (Section 4.5).
+  Section 6 explains how to turn it off.
 
 ## 2. Who is responsible
 
-The Clash Verge Rev maintainers, reachable through the project's issue tracker
-at <https://github.com/clash-verge-rev/clash-verge-rev/issues>. Because the
-application performs no data collection, there is no data controller
-relationship, no processing agreement, and no data to request or erase from us.
+The Clash-Flow maintainers, reachable through the project's issue tracker at
+<https://github.com/jacobxq/clash-flow/issues>. Because the application performs
+no data collection, there is no data controller relationship, no processing
+agreement, and no data to request or erase from us.
 
 ## 3. Data stored on your device
 
@@ -41,9 +40,12 @@ All application data lives in a single directory:
 
 | Platform | Location |
 | --- | --- |
-| Windows | `%APPDATA%\io.github.clash-verge-rev.clash-verge-rev` |
-| macOS | `~/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev` |
-| Linux | `$XDG_DATA_HOME/io.github.clash-verge-rev.clash-verge-rev` (usually `~/.local/share/…`) |
+| Windows | `%APPDATA%\com.clashflow.desktop` |
+| macOS | `~/Library/Application Support/com.clashflow.desktop` |
+| Linux | `$XDG_DATA_HOME/com.clashflow.desktop` (usually `~/.local/share/…`) |
+| Android | the app's private storage, removed when the app is uninstalled |
+
+Development builds use the same desktop directory with a `.dev` suffix.
 
 It contains:
 
@@ -63,9 +65,9 @@ None of this leaves your device unless you enable WebDAV backup (Section 4.9),
 export a backup yourself, or attach these files to a bug report.
 
 Application logs are deleted automatically after a retention period you choose
-in *Settings → Miscellaneous → Auto Log Clean* (default: 7 days; `Never Clean` keeps
-them indefinitely). Uninstalling the application and removing the directory
-above deletes everything else.
+in *Settings → Miscellaneous → Auto Log Clean* (default: 7 days; `Never Clean`
+keeps them indefinitely). Uninstalling the application and removing the
+directory above deletes everything else.
 
 **When reporting a bug**, review logs and configuration before attaching them:
 they may reveal your proxy servers, subscription tokens and browsing
@@ -83,27 +85,17 @@ to the extent any proxy operator can; their privacy policy applies.
 ### 4.2 Subscription (profile) updates
 
 When you add a remote profile, the application downloads it from the URL you
-supplied, sending a `User-Agent` of `clash-verge/v<version>` unless you set a
+supplied, sending a `User-Agent` of `Clash-Flow/<version>` unless you set a
 different one for that profile. If you enable automatic updates for a profile,
 this request repeats on the interval you choose. The subscription provider sees
 your IP address and this request; it is the same request your browser would
 make. Requests can be sent directly, through the system proxy, or through the
 application's own proxy port, as configured per profile.
 
-### 4.3 Application update check — *enabled by default*
+### 4.3 Application update check
 
-On startup the application asks whether a newer release exists, in order, from:
-
-- `https://update.hwdns.net/…` and `https://gh-proxy.org/…` (third-party GitHub
-  mirrors, used for reachability in restricted networks)
-- `https://github.com/clash-verge-rev/clash-verge-rev/releases/…`
-
-The request carries only what any HTTP request carries: your IP address, the
-`User-Agent` and the requested file. No identifier is generated or sent, and no
-result is reported back to the project. Downloaded updates are verified against
-a Minisign public key compiled into the application.
-
-Disable it in *Settings → Miscellaneous → Auto Check Update*.
+Clash-Flow builds do not configure an update endpoint, so the update check
+contacts no server.
 
 ### 4.4 Proxy core update — *user-initiated*
 
@@ -148,8 +140,9 @@ the DNS settings and in your own configuration.
 ### 4.9 WebDAV backup — *disabled until you configure it*
 
 If you set up backup, the application uploads a ZIP archive to the WebDAV server
-you specify. The archive contains your profiles, `profiles.yaml`, `config.yaml`,
-the DNS configuration and `verge.yaml`; **WebDAV credentials are stripped from
+you specify, identifying itself as `clash-flow/<version> (<OS> WebDAV-Client)`.
+The archive contains your profiles, `profiles.yaml`, `config.yaml`, the DNS
+configuration and `verge.yaml`; **WebDAV credentials are stripped from
 `verge.yaml` before upload, but proxy servers, passwords and subscription URLs
 inside your profiles are not**. Treat a backup as sensitive and use a server you
 trust. Backups are only transferred to that server.
@@ -170,18 +163,17 @@ policies:
 - **Tauri and the system WebView** — the user interface renders in the
   operating system's web engine: Microsoft Edge WebView2 on Windows (subject to
   the [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement)),
-  WKWebView on macOS, WebKitGTK on Linux.
+  WKWebView on macOS and Android, WebKitGTK on Linux.
 - **External dashboards** — opening a web dashboard (metacubexd, Yacd, Zash
   Board) loads a third-party site in your browser; it then talks to your local
   core.
-- **GitHub** — hosts the source, releases and update metadata; it sees download
-  requests, and anything you post in issues is public.
+- **GitHub** — hosts the source and releases; it sees download requests, and
+  anything you post in issues is public.
 - **Your proxy and subscription providers**, and any WebDAV or DNS provider you
   configure, are independent of this project and govern their own data handling.
 
 ## 6. Your controls
 
-- *Settings → Miscellaneous → Auto Check Update* — turn off the update check.
 - *Settings → Miscellaneous → Auto Log Clean* — set log retention, or `Never Clean`.
 - Per-profile update interval — turn off automatic subscription refresh.
 - WebDAV backup is inactive until you enter server details, and can be cleared
@@ -203,6 +195,5 @@ history. The date at the top reflects the most recent change.
 
 ## 9. Contact
 
-Open an issue at
-<https://github.com/clash-verge-rev/clash-verge-rev/issues>. Please do not
+Open an issue at <https://github.com/jacobxq/clash-flow/issues>. Please do not
 include logs or configuration files containing credentials in public issues.
