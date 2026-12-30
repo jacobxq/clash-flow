@@ -16,5 +16,6 @@ target
 .vfox.toml
 .vfox
 .claude
+.workbuddy
 .zed
 *.bak
