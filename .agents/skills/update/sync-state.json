@@ -2,13 +2,359 @@
   "upstream": "clash-verge-rev/clash-verge-rev",
   "forkPointSha": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
   "forkPointTag": "v2.5.10",
-  "lastSyncedTag": "v2.5.10",
-  "lastSyncedSha": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
-  "ported": [],
-  "skipped": {},
+  "lastSyncedTag": "v2.6.0",
+  "lastSyncedSha": "a5f58a7f5a95eb59cba5e6b7bbe3bb858185c8fd",
+  "ported": [
+    {
+      "sha": "2943b58e",
+      "subject": "chore(deps): update dependency terser to v5.51.3 [security] (#8810)",
+      "localCommit": "e968809d",
+      "at": "2026-12-20"
+    },
+    {
+      "sha": "c9223b20",
+      "subject": "fix(limiter): handle stale clock samples and timestamp overflow",
+      "localCommit": "e968809d",
+      "at": "2026-12-20"
+    },
+    {
+      "sha": "39fd5e96",
+      "subject": "chore(deps): update cargo dependencies (#8811)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "9bdd2c06",
+      "subject": "build(deps): bump cookie (#8807)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "16ef6fbc",
+      "subject": "fix(i18n): resolve startup locales consistently",
+      "localCommit": "9642d23d",
+      "at": "2026-12-20"
+    },
+    {
+      "sha": "a7681832",
+      "subject": "chore(deps): update tauri (#8764)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "447ce3cc",
+      "subject": "refactor(backend): extract profile and subscription capabilities (#8800)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "06329c33",
+      "subject": "refactor(backend): extract configuration and runtime capabilities (#8801)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "1cf135d9",
+      "subject": "chore(deps): update tauri plugin",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "3a0c41c8",
+      "subject": "chore(deps): update rust crate tauri-plugin-wdio-webdriver to v2.0.0-next.1 (#8839)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "61e2c297",
+      "subject": "build(deps): bump minimatch (#8837)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "c6ef6771",
+      "subject": "chore(deps): update cargo dependencies (#8834)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "33aba375",
+      "subject": "fix(subscription): parse fractional usage values (#8851)",
+      "localCommit": "e968809d",
+      "at": "2026-12-20"
+    },
+    {
+      "sha": "7c89c9ad",
+      "subject": "chore(deps): update rust crate serde_json to 1.0.157 (#8855)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "079059c8",
+      "subject": "chore(deps): update rust crate getrandom to 0.4.4 (#8859)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "d0b38f8f",
+      "subject": "fix(build): restore service release version detection (#8858)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "b6854b2f",
+      "subject": "fix(profiles): keep pending selections when leaving the page (#8776)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "3960c904",
+      "subject": "chore(deps): remove muda patch",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "a914a173",
+      "subject": "fix(singleton): bypass system proxy when notifying existing instance (#8786)",
+      "localCommit": "e968809d",
+      "at": "2026-12-20"
+    },
+    {
+      "sha": "5b63f17f",
+      "subject": "chore(deps): update rust crate flexi_logger to 0.32.1 (#8887)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "0ab23e89",
+      "subject": "chore(deps): update rust crate chrono to 0.4.46 (#8892)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "ab78f952",
+      "subject": "perf(ui): eliminate frontend listener, polling, and storage hotpath churn (#8869)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "c7d4a480",
+      "subject": "chore: sync Mihomo changelog to v1.19.35 (#8894)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "a0d829d9",
+      "subject": "chore(deps): update cargo dependencies (#8898)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "d42e3d12",
+      "subject": "fix(sysproxy): skip redundant macOS proxy guard writes",
+      "localCommit": "e968809d",
+      "at": "2026-12-20"
+    },
+    {
+      "sha": "854510c6",
+      "subject": "chore(deps): update tauri (#8900)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "ee8f770c",
+      "subject": "fix(proxies): recover the selected mode after startup",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "56cae8e9",
+      "subject": "fix(deps): update dompurify from 3.4.17 to 3.5.1 (#8906)",
+      "localCommit": "e968809d",
+      "at": "2026-12-20"
+    },
+    {
+      "sha": "8cdf0a37",
+      "subject": "chore(deps): update dependency @tauri-apps/cli to v2.13.1 (#8912)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    },
+    {
+      "sha": "ed1ec332",
+      "subject": "perf(mihomo): consume decoded WebSocket frames directly (#8909)",
+      "localCommit": "e968809d",
+      "at": "2026-12-20"
+    },
+    {
+      "sha": "65a7cdce",
+      "subject": "chore(deps): update rust crate tracing to 0.1.45 (#8913)",
+      "localCommit": "chore(sync) v2.5.10..v2.6.0",
+      "at": "2026-12-30"
+    }
+  ],
+  "skipped": {
+    "9c3a4339": {
+      "subject": "chore(deps): update agentic workflows to v1.4.5 (#8809)",
+      "reason": "ci-only",
+      "decidedAt": "2026-12-30"
+    },
+    "327f1f10": {
+      "subject": "fix(i18n): clarify the subscription website action in Portuguese (#8824)",
+      "reason": "i18n-locale-copy",
+      "decidedAt": "2026-12-30"
+    },
+    "b3669671": {
+      "subject": "chore(deps): update github/gh-aw-actions action to v1.4.6 (#8831)",
+      "reason": "ci-only",
+      "decidedAt": "2026-12-30"
+    },
+    "9c5be9c8": {
+      "subject": "chore(deps): update dependency knip to v6.51.0 (#8835)",
+      "reason": "dev-tool-knip",
+      "decidedAt": "2026-12-30"
+    },
+    "33aa7ebf": {
+      "subject": "chore(deps): update agentic workflows to v1.4.8 (#8836)",
+      "reason": "ci-only",
+      "decidedAt": "2026-12-30"
+    },
+    "96e8e7aa": {
+      "subject": "chore(deps): update dependency knip to v6.51.1 (#8843)",
+      "reason": "dev-tool-knip",
+      "decidedAt": "2026-12-30"
+    },
+    "fc6503c8": {
+      "subject": "chore(deps): update dependency pnpm to v12.26.0 (#8844)",
+      "reason": "toolchain",
+      "decidedAt": "2026-12-30"
+    },
+    "cc074d89": {
+      "subject": "perf: reduce work in connections, proxy views, and logs (#8770)",
+      "reason": "ui-only-perf",
+      "decidedAt": "2026-12-30"
+    },
+    "83c93ec9": {
+      "subject": "docs: add Anyuse promotion",
+      "reason": "docs",
+      "decidedAt": "2026-12-30"
+    },
+    "43671b90": {
+      "subject": "chore(deps): update npm dependencies (#8854)",
+      "reason": "ui-or-dev-npm-deps",
+      "decidedAt": "2026-12-30"
+    },
+    "1326eb1a": {
+      "subject": "refactor(config): remove the unused IClash types (#8853)",
+      "reason": "pure-refactor",
+      "decidedAt": "2026-12-30"
+    },
+    "60db4fac": {
+      "subject": "chore(deps): update npm dependencies (#8867)",
+      "reason": "ui-or-dev-npm-deps",
+      "decidedAt": "2026-12-30"
+    },
+    "99222af0": {
+      "subject": "fix(docs): align macOS version limitations (#8868)",
+      "reason": "docs",
+      "decidedAt": "2026-12-30"
+    },
+    "3517ae67": {
+      "subject": "chore(lint): enable unreachable_pub for the crates (#8862)",
+      "reason": "lint-config",
+      "decidedAt": "2026-12-30"
+    },
+    "3929f4aa": {
+      "subject": "chore(deps): update dependency pnpm to v12.28.0 (#8875)",
+      "reason": "toolchain",
+      "decidedAt": "2026-12-30"
+    },
+    "86d07f2e": {
+      "subject": "chore(deps): update dependency react-error-boundary to v6.1.7 (#8877)",
+      "reason": "ui-only-npm-dep",
+      "decidedAt": "2026-12-30"
+    },
+    "41f347ed": {
+      "subject": "chore(deps): update node.js to v26.15.0 (#8876)",
+      "reason": "toolchain",
+      "decidedAt": "2026-12-30"
+    },
+    "861b95b3": {
+      "subject": "chore(deps): update dependency knip to v6.54.0 (#8886)",
+      "reason": "dev-tool-knip",
+      "decidedAt": "2026-12-30"
+    },
+    "5acd8496": {
+      "subject": "chore(deps): update dependency knip to v6.55.0 (#8888)",
+      "reason": "dev-tool-knip",
+      "decidedAt": "2026-12-30"
+    },
+    "8e1889fc": {
+      "subject": "chore(devcontainers): bump image version from `ubuntu-24.04` to `ubuntu26.04` (#8889)",
+      "reason": "devcontainer",
+      "decidedAt": "2026-12-30"
+    },
+    "ec3e6107": {
+      "subject": "chore(deps): update dependency pnpm to v12.29.0 (#8891)",
+      "reason": "toolchain",
+      "decidedAt": "2026-12-30"
+    },
+    "00eaf264": {
+      "subject": "Pre-Release: v2.6.0-rc (#8895)",
+      "reason": "release-bump",
+      "decidedAt": "2026-12-30"
+    },
+    "b653334d": {
+      "subject": "feat(i18n): add Vietnamese locale (#8890)",
+      "reason": "new-locale",
+      "decidedAt": "2026-12-30"
+    },
+    "17fa926a": {
+      "subject": "fix(renovate): create dependency PRs immediately (#8897)",
+      "reason": "renovate",
+      "decidedAt": "2026-12-30"
+    },
+    "bf004fb6": {
+      "subject": "chore(deps): update dependency tldts to v7.6.7 (#8899)",
+      "reason": "ui-only-npm-dep",
+      "decidedAt": "2026-12-30"
+    },
+    "0651ca2b": {
+      "subject": "fix(ui): map app locales to their Day.js bundles (#8902)",
+      "reason": "ui-only",
+      "decidedAt": "2026-12-30"
+    },
+    "aa786ede": {
+      "subject": "fix(dns): preserve unedited DNS overrides across editor modes",
+      "reason": "ui-only",
+      "decidedAt": "2026-12-30"
+    },
+    "7d743314": {
+      "subject": "chore(deps): update github/gh-aw-actions action to v1.4.9 (#8903)",
+      "reason": "ci-only",
+      "decidedAt": "2026-12-30"
+    },
+    "835b5dcb": {
+      "subject": "chore(deps): update dependency tldts to v7.6.8 (#8910)",
+      "reason": "ui-only-npm-dep",
+      "decidedAt": "2026-12-30"
+    },
+    "bc185b94": {
+      "subject": "fix(layout): keep colorful sidebar icons clear of long labels (#8919)",
+      "reason": "ui-only",
+      "decidedAt": "2026-12-30"
+    },
+    "b52aaccc": {
+      "subject": "chore(deps): update agentic workflows to v1.4.12 (#8918)",
+      "reason": "ci-only",
+      "decidedAt": "2026-12-30"
+    },
+    "a5f58a7f": {
+      "subject": "Release: v2.6.0 (#8927)",
+      "reason": "release-bump",
+      "decidedAt": "2026-12-30"
+    }
+  },
   "notes": [
-    "e968809d (2026-12-20) 手工移植了部分 v2.6.0 修复（标题提到 core fixes / direct WS frames / security deps），但没有记录对应的上游 commit。首次运行对 186ec116..v2.6.0 范围必须做已移植检测。",
-    "本地 9642d23d 与上游 16ef6fbc 标题相同（fix(i18n): resolve startup locales consistently），很可能已移植，仍需核对 diff。",
-    "上游 v2.6.0 含两次结构重构 447ce3cc / 06329c33（src-tauri 拆成 workspace crate），本地未跟进。之后的上游修复落在新 crate 路径上，按 references/scope-rules.md 第 4 节的映射找本地落点。"
+    "Synced through v2.6.0 (a5f58a7f) on 2026-12-30, including workspace crate extraction (447ce3cc/06329c33), rustls aws_lc_rs 0.23.49, profile switch queue (b6854b2f), startup clash mode recovery (ee8f770c), and android-core Mihomo v1.19.35."
   ]
 }

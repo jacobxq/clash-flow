@@ -13,16 +13,13 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { getPlatformSettingsCatalog } from '@/components/setting/settings-catalog'
+import { CLASH_MODES } from '@/hooks/clash-mode'
+import { useClashModeController } from '@/hooks/use-clash-mode-controller'
 import { useSystemProxyState } from '@/hooks/use-system-proxy-state'
 import { useSystemState } from '@/hooks/use-system-state'
 import { useVerge } from '@/hooks/use-verge'
 import { navItems } from '@/pages/_navigation'
-import { useAppRefreshers } from '@/providers/app-data-context'
-import {
-  entry_lightweight_mode,
-  patchClashMode,
-  restartCore,
-} from '@/services/cmds'
+import { entry_lightweight_mode, restartCore } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
 import { requestService } from '@/services/service-request'
@@ -60,7 +57,7 @@ export const AppConsoleOmniPalette = ({
   const mode = useThemeMode()
   const isDark = mode !== 'light'
   const { verge, mutateVerge, patchVerge } = useVerge()
-  const { refreshClashConfig } = useAppRefreshers()
+  const { onChangeMode } = useClashModeController()
   const { indicator: systemProxyActive, toggleSystemProxy } =
     useSystemProxyState()
   const { runState, isTunModeAvailable, isLoading } = useSystemState()
@@ -141,19 +138,14 @@ export const AppConsoleOmniPalette = ({
           void patchVerge({ enable_tun_mode: next }).catch(showNotice.error)
         },
       },
-      ...(['rule', 'global', 'direct'] as const).map((proxyMode) => ({
+      ...CLASH_MODES.map((proxyMode) => ({
         id: `action:mode:${proxyMode}`,
         group: actionsGroup,
         title: t(`proxies.page.modes.${proxyMode}`),
         keywords: ['mode', proxyMode, '模式'],
         icon: <RouterRounded fontSize="small" />,
         onSelect: () => {
-          void mutate(() => patchClashMode(proxyMode), {
-            id: 'patch-clash-mode',
-            errorNotice: false,
-          })
-            .then(() => refreshClashConfig())
-            .catch(showNotice.error)
+          void onChangeMode(proxyMode)
         },
       })),
       {
@@ -223,8 +215,8 @@ export const AppConsoleOmniPalette = ({
     isTunModeAvailable,
     mutateVerge,
     navigate,
+    onChangeMode,
     patchVerge,
-    refreshClashConfig,
     runState.mode,
     systemProxyActive,
     t,

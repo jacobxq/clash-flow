@@ -141,6 +141,10 @@ export async function patchClashConfig(payload: Partial<IConfigData>) {
   return commands.patchClashConfig(payload as Record<string, JsonValue>)
 }
 
+export async function getClashMode() {
+  return commands.getClashMode()
+}
+
 export async function patchClashMode(payload: string) {
   return commands.patchClashMode(payload)
 }

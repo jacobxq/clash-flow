@@ -1,4 +1,5 @@
 #![allow(non_snake_case)]
+#![deny(clippy::expect_used, clippy::unwrap_used)]
 #![recursion_limit = "512"]
 
 mod cmd;
@@ -335,7 +336,7 @@ pub fn run() -> std::process::ExitCode {
 
             #[cfg(target_os = "macos")]
             if let Some(window) = _app_handle.get_webview_window("main") {
-                let _ = window.set_title("ClashFlow");
+                let _ = window.set_title("Clash-Flow");
             }
         }
 

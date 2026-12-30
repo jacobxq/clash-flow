@@ -17,25 +17,16 @@ import {
   type ProxyChainItem,
 } from '@/components/proxy/proxy-chain-model'
 import { ProxyGroups } from '@/components/proxy/proxy-groups'
-import {
-  useAppRefreshers,
-  useClashConfigData,
-} from '@/providers/app-data-context'
+import { CLASH_MODES, type ClashMode } from '@/hooks/clash-mode'
+import { useClashModeController } from '@/hooks/use-clash-mode-controller'
 import {
   getRuntimeProxyChainConfig,
-  patchClashMode,
   updateProxyChainConfigInRuntime,
 } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
 import { ConsoleTabs, type ConsoleTabOption } from '@/ui/console'
 import { debugLog } from '@/utils/debug'
-
-const MODES = ['rule', 'global', 'direct'] as const
-type Mode = (typeof MODES)[number]
-const MODE_SET = new Set<string>(MODES)
-const isMode = (value: unknown): value is Mode =>
-  typeof value === 'string' && MODE_SET.has(value)
 
 const ProxyPage = () => {
   const { t } = useTranslation()
@@ -72,11 +63,7 @@ const ProxyPage = () => {
     ProxyChainItem[] | null
   >(null)
 
-  const { clashConfig } = useClashConfigData()
-  const { refreshClashConfig } = useAppRefreshers()
-
-  const normalizedMode = clashConfig?.mode?.toLowerCase()
-  const curMode = isMode(normalizedMode) ? normalizedMode : undefined
+  const { currentMode: curMode, onChangeMode } = useClashModeController()
   const chainWarning = t('proxies.page.chain.warning')
 
   const layoutOptions: ConsoleTabOption<'split' | 'list'>[] = [
@@ -94,23 +81,12 @@ const ProxyPage = () => {
     },
   ]
 
-  const modeOptions: ConsoleTabOption<Mode>[] = MODES.map((mode) => ({
-    value: mode,
-    label: t(`proxies.page.modes.${mode}`),
-  }))
-
-  const onChangeMode = useLockFn(async (mode: Mode) => {
-    try {
-      // patchClashMode 在后端 PATCH 失败时会 reject，需提示用户而非静默失败
-      await mutate(() => patchClashMode(mode), {
-        id: 'patch-clash-mode',
-        errorNotice: false,
-      })
-      await refreshClashConfig()
-    } catch (error) {
-      showNotice.error(error)
-    }
-  })
+  const modeOptions: ConsoleTabOption<ClashMode>[] = CLASH_MODES.map(
+    (mode) => ({
+      value: mode,
+      label: t(`proxies.page.modes.${mode}`),
+    }),
+  )
 
   const applyChainMode = (enabled: boolean) => {
     setIsChainMode(enabled)
@@ -179,12 +155,6 @@ const ProxyPage = () => {
       cancelled = true
     }
   }, [isChainMode])
-
-  useEffect(() => {
-    if (normalizedMode && !isMode(normalizedMode)) {
-      onChangeMode('rule').catch(() => {})
-    }
-  }, [normalizedMode, onChangeMode])
 
   return (
     <BasePage

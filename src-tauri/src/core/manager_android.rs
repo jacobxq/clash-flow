@@ -385,7 +385,8 @@ impl CoreManager {
             };
         });
 
-        help::save_yaml(&runtime_path, &clash_config, Some("# Clash Verge Runtime")).await?;
+        let yaml = crate::config::mihomo_yaml::serialize(clash_config)?;
+        help::save_yaml_str(&runtime_path, &yaml, Some("# Clash-Flow Runtime")).await?;
         Handle::notice(status, message);
         self.apply_runtime_path(runtime_path).await
     }
@@ -440,7 +441,7 @@ impl CoreManager {
             return Ok(Err(outcome));
         }
         transaction.commit();
-        candidate.save_file().await?;
+        crate::config::profiles::save_profiles(candidate).await?;
         Ok(Ok(guard))
     }
 

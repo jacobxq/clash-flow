@@ -109,7 +109,7 @@ fn current_user_home() -> anyhow::Result<PathBuf> {
     }
     .max(1024);
 
-    use crate::utils::retry::{RetryError, RetryPolicy, retry_sync};
+    use clash_verge_task::retry::{RetryError, RetryPolicy, retry_sync};
     retry_sync(
         RetryPolicy::fixed(
             std::num::NonZeroUsize::MIN.saturating_add(11),
@@ -309,7 +309,7 @@ fn sibling_swap_path(destination: &Path, label: &str) -> PathBuf {
     let name = destination
         .file_name()
         .and_then(|name| name.to_str())
-        .unwrap_or("Clash Verge.app");
+        .unwrap_or("Clash-Flow.app");
     destination.with_file_name(format!(".{name}.{label}-{}", std::process::id()))
 }
 

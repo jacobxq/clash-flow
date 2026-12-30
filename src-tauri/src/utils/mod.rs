@@ -11,7 +11,6 @@ pub(crate) mod network;
 pub use crate::core::notify::desktop as notification;
 pub mod port;
 pub mod resolve;
-pub mod retry;
 #[cfg(target_os = "windows")]
 pub mod schtasks;
 #[cfg(not(target_os = "android"))]
@@ -30,4 +29,3 @@ pub mod window_manager;
 #[cfg(target_os = "android")]
 #[path = "window_manager_android.rs"]
 pub mod window_manager;
-pub mod yaml_emitter;

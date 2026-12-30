@@ -26,17 +26,15 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { Switch } from '@/components/base'
+import { CLASH_MODES, type ClashMode } from '@/hooks/clash-mode'
+import { useClashModeController } from '@/hooks/use-clash-mode-controller'
 import { useMemoryData } from '@/hooks/use-memory-data'
 import { useSystemProxyState } from '@/hooks/use-system-proxy-state'
 import { useSystemState } from '@/hooks/use-system-state'
 import { useTrafficData } from '@/hooks/use-traffic-data'
 import { useVerge } from '@/hooks/use-verge'
 import { useVisibility } from '@/hooks/use-visibility'
-import {
-  useAppRefreshers,
-  useClashConfigData,
-} from '@/providers/app-data-context'
-import { entry_lightweight_mode, patchClashMode } from '@/services/cmds'
+import { entry_lightweight_mode } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
 import { requestService } from '@/services/service-request'
@@ -61,8 +59,6 @@ interface WorkbenchTopBarProps {
 }
 
 const OS = getSystem()
-const QUICK_MODES = ['rule', 'global', 'direct'] as const
-type QuickMode = (typeof QUICK_MODES)[number]
 
 /**
  * Unified 44px draggable title & telemetry bar owning global proxy protection, mode, Cmd/Ctrl+K, and updates.
@@ -75,8 +71,7 @@ export const WorkbenchTopBar = ({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { verge, mutateVerge, patchVerge } = useVerge()
-  const { clashConfig } = useClashConfigData()
-  const { refreshClashConfig } = useAppRefreshers()
+  const { currentMode, onChangeMode } = useClashModeController()
   const { indicator: systemProxyActive, toggleSystemProxy } =
     useSystemProxyState()
   const { runState, isTunModeAvailable, isLoading } = useSystemState()
@@ -97,33 +92,22 @@ export const WorkbenchTopBar = ({
     null,
   )
 
-  const currentMode = (clashConfig?.mode?.toLowerCase() ?? 'rule') as QuickMode
-  const normalizedMode: QuickMode = QUICK_MODES.includes(currentMode)
-    ? currentMode
-    : 'rule'
+  const normalizedMode: ClashMode = currentMode ?? 'rule'
   const tunActive = Boolean(verge?.enable_tun_mode && isTunModeAvailable)
   const isProtected = tunActive || systemProxyActive
 
-  const modeOptions: SegmentedOption<QuickMode>[] = useMemo(
+  const modeOptions: SegmentedOption<ClashMode>[] = useMemo(
     () =>
-      QUICK_MODES.map((mode) => ({
+      CLASH_MODES.map((mode) => ({
         value: mode,
         label: t(`proxies.page.modes.${mode}`),
       })),
     [t],
   )
 
-  const handleModeChange = useLockFn(async (mode: QuickMode) => {
+  const handleModeChange = useLockFn(async (mode: ClashMode) => {
     if (mode === normalizedMode) return
-    try {
-      await mutate(() => patchClashMode(mode), {
-        id: 'patch-clash-mode',
-        errorNotice: false,
-      })
-      await refreshClashConfig()
-    } catch (error) {
-      showNotice.error(error)
-    }
+    await onChangeMode(mode)
   })
 
   const handleToggleSysproxy = useLockFn(async (nextValue?: boolean) => {

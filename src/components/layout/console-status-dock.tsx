@@ -12,6 +12,8 @@ import { useMemo, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
+import { CLASH_MODES, type ClashMode } from '@/hooks/clash-mode'
+import { useClashModeController } from '@/hooks/use-clash-mode-controller'
 import { useDisplayedMixedPort } from '@/hooks/use-displayed-mixed-port'
 import { useMemoryData } from '@/hooks/use-memory-data'
 import { useProfiles } from '@/hooks/use-profiles'
@@ -20,12 +22,6 @@ import { useSystemState } from '@/hooks/use-system-state'
 import { useTrafficData } from '@/hooks/use-traffic-data'
 import { useVerge } from '@/hooks/use-verge'
 import { useVisibility } from '@/hooks/use-visibility'
-import {
-  useAppRefreshers,
-  useClashConfigData,
-} from '@/providers/app-data-context'
-import { patchClashMode } from '@/services/cmds'
-import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
 import { requestService } from '@/services/service-request'
 import { ConsoleBadge, ConsoleTabs, type ConsoleTabOption } from '@/ui/console'
@@ -35,8 +31,6 @@ import parseTraffic from '@/utils/parse-traffic'
 import { LayoutTraffic } from './layout-traffic'
 
 const OS = getSystem()
-const QUICK_MODES = ['rule', 'global', 'direct'] as const
-type QuickMode = (typeof QUICK_MODES)[number]
 
 /**
  * Persistent 36px bottom telemetry & control dock providing 1-click System Proxy
@@ -47,8 +41,7 @@ export const ConsoleStatusDock = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { verge, mutateVerge, patchVerge } = useVerge()
-  const { clashConfig } = useClashConfigData()
-  const { refreshClashConfig } = useAppRefreshers()
+  const { currentMode, onChangeMode } = useClashModeController()
   const { indicator: systemProxyActive, toggleSystemProxy } =
     useSystemProxyState()
   const { runState, isTunModeAvailable, isLoading } = useSystemState()
@@ -68,35 +61,24 @@ export const ConsoleStatusDock = () => {
     null,
   )
 
-  const currentMode = (clashConfig?.mode?.toLowerCase() ?? 'rule') as QuickMode
-  const normalizedMode: QuickMode = QUICK_MODES.includes(currentMode)
-    ? currentMode
-    : 'rule'
+  const normalizedMode: ClashMode = currentMode ?? 'rule'
 
   const tunEnabled = Boolean(verge?.enable_tun_mode)
   const tunActive = Boolean(tunEnabled && isTunModeAvailable)
   const coreRunning = runState.mode !== 'NotRunning'
 
-  const modeOptions: ConsoleTabOption<QuickMode>[] = useMemo(
+  const modeOptions: ConsoleTabOption<ClashMode>[] = useMemo(
     () =>
-      QUICK_MODES.map((mode) => ({
+      CLASH_MODES.map((mode) => ({
         value: mode,
         label: t(`proxies.page.modes.${mode}`),
       })),
     [t],
   )
 
-  const handleModeChange = useLockFn(async (mode: QuickMode) => {
+  const handleModeChange = useLockFn(async (mode: ClashMode) => {
     if (mode === normalizedMode) return
-    try {
-      await mutate(() => patchClashMode(mode), {
-        id: 'patch-clash-mode',
-        errorNotice: false,
-      })
-      await refreshClashConfig()
-    } catch (error) {
-      showNotice.error(error)
-    }
+    await onChangeMode(mode)
   })
 
   const handleToggleSysproxy = useLockFn(async () => {

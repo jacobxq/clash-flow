@@ -19,27 +19,50 @@ pub(crate) fn report_error(error: &anyhow::Error) {
     });
     let message = match log_result {
         Ok(path) => format!(
-            "Clash Verge could not start.\n\n{detail}\n\nDiagnostic log:\n{}",
+            "Clash-Flow could not start.\n\n{detail}\n\nDiagnostic log:\n{}",
             path.display()
         ),
         Err(log_error) => {
             eprintln!("[clash-verge] failed to write startup log: {log_error:#}");
             format!(
-                "Clash Verge could not start.\n\n{detail}\n\nThe diagnostic log could not be written:\n{log_error:#}"
+                "Clash-Flow could not start.\n\n{detail}\n\nThe diagnostic log could not be written:\n{log_error:#}"
             )
         }
     };
 
-    #[cfg(not(target_os = "android"))]
+    show_error_dialog(&message);
+}
+
+#[cfg(target_os = "linux")]
+fn show_error_dialog(message: &str) {
+    use gtk::prelude::DialogExt as _;
+
+    // rfd's GTK3 MessageDialog waits indefinitely if its GTK worker fails to initialize.
+    if gtk::init().is_err() {
+        return;
+    }
+
+    gtk::MessageDialog::builder()
+        .message_type(gtk::MessageType::Error)
+        .title("Clash-Flow startup failed")
+        .text(message)
+        .buttons(gtk::ButtonsType::Ok)
+        .build()
+        .run();
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android", target_os = "ios")))]
+fn show_error_dialog(message: &str) {
     let _ = rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title("Clash Verge startup failed")
+        .set_title("Clash-Flow startup failed")
         .set_description(message)
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
-    #[cfg(target_os = "android")]
-    let _ = message;
 }
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+fn show_error_dialog(_message: &str) {}
 
 fn startup_log_path() -> Result<PathBuf> {
     Ok(dirs::preinit_app_data_dir()?.join("logs").join(STARTUP_LOG_FILE))
