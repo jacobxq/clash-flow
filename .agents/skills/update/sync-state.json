@@ -1,0 +1,14 @@
+{
+  "upstream": "clash-verge-rev/clash-verge-rev",
+  "forkPointSha": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
+  "forkPointTag": "v2.5.10",
+  "lastSyncedTag": "v2.5.10",
+  "lastSyncedSha": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
+  "ported": [],
+  "skipped": {},
+  "notes": [
+    "e968809d (2026-12-20) 手工移植了部分 v2.6.0 修复（标题提到 core fixes / direct WS frames / security deps），但没有记录对应的上游 commit。首次运行对 186ec116..v2.6.0 范围必须做已移植检测。",
+    "本地 9642d23d 与上游 16ef6fbc 标题相同（fix(i18n): resolve startup locales consistently），很可能已移植，仍需核对 diff。",
+    "上游 v2.6.0 含两次结构重构 447ce3cc / 06329c33（src-tauri 拆成 workspace crate），本地未跟进。之后的上游修复落在新 crate 路径上，按 references/scope-rules.md 第 4 节的映射找本地落点。"
+  ]
+}
