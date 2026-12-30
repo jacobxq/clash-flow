@@ -85,7 +85,7 @@ async fn handle_system_command(state: &SharedState, cmd: &str) -> Option<CmdResu
         "get_network_interfaces_info" => ok_json(list_interfaces_info()),
         "get_system_hostname" => Ok(json!(gethostname::gethostname().to_string_lossy().into_owned())),
         "get_app_dir" => Ok(json!(state.data_dir.to_string_lossy().into_owned())),
-        "get_sys_proxy" => Ok(json!({ "enable": false, "server": "", "bypass": "" })),
+        "get_sys_proxy" => get_sys_proxy(state).await,
         "get_auto_proxy" => Ok(json!({ "enable": false, "url": "" })),
         "get_embedded_server_port" => Ok(json!(state.bind_port)),
         "get_clash_logs" => Ok(json!(state.get_core_logs())),
@@ -118,6 +118,20 @@ async fn handle_system_command(state: &SharedState, cmd: &str) -> Option<CmdResu
         _ => return None,
     };
     Some(out)
+}
+
+async fn get_sys_proxy(state: &SharedState) -> CmdResult<JsonValue> {
+    let verge = state.verge.read().await.clone();
+    let clash = state.clash.read().await;
+    let mixed_port = config::mixed_port_of(&clash, &verge);
+    drop(clash);
+    let host = verge.proxy_host.as_deref().unwrap_or("127.0.0.1");
+    let bypass = verge.system_proxy_bypass.as_deref().unwrap_or("");
+    Ok(json!({
+        "enable": verge.enable_system_proxy.unwrap_or(false),
+        "server": format!("{host}:{mixed_port}"),
+        "bypass": bypass,
+    }))
 }
 
 async fn handle_profile_command(state: &SharedState, cmd: &str, args: &JsonValue) -> Option<CmdResult<JsonValue>> {
